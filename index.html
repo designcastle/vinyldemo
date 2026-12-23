@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modular Vinyl Audio Setup — Interactive Training Module</title>
+    <script type="module" crossorigin src="/assets/index-BmMHySgZ.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-D_5PBaxz.css">
+  </head>
+  <body>
+    <div id="app-shell">
+      <header class="top-bar">
+        <h1>MODULAR VINYL AUDIO SETUP: INTERACTIVE TRAINING MODULE</h1>
+        <div class="stage-strip">
+          <div id="stage-headline" class="stage-headline">STAGE 1 OF 5: PLACE BENCHTOP DEVICES</div>
+          <ol class="checklist" aria-label="Setup Progress">
+            <li data-step="placed"><span class="chk" aria-hidden="true"><i class="fa-regular fa-circle"></i></span> Place Devices</li>
+            <li data-step="grounded"><span class="chk" aria-hidden="true"><i class="fa-regular fa-circle"></i></span> Ground Turntable</li>
+            <li data-step="preampRouted"><span class="chk" aria-hidden="true"><i class="fa-regular fa-circle"></i></span> Route Preamp</li>
+            <li data-step="speakersWired"><span class="chk" aria-hidden="true"><i class="fa-regular fa-circle"></i></span> Wire Speakers</li>
+            <li data-step="playingClean"><span class="chk" aria-hidden="true"><i class="fa-regular fa-circle"></i></span> Power On &amp; Test</li>
+          </ol>
+        </div>
+      </header>
+
+      <aside class="sidebar" aria-label="Device and Cable Inventory">
+        <div class="sidebar-section">
+          <h2 class="sidebar-title">BENCH DEVICES</h2>
+          <div id="device-list" class="device-list"></div>
+        </div>
+
+        <div class="sidebar-section">
+          <h2 class="sidebar-title">CABLE INVENTORY</h2>
+          <div class="cable-filters" role="group" aria-label="Highlight cable ports">
+            <button type="button" class="cable-btn" data-cable-filter="rca">
+              <span class="swatch swatch-rca" aria-hidden="true"></span>RCA Audio
+            </button>
+            <button type="button" class="cable-btn" data-cable-filter="gnd">
+              <span class="swatch swatch-gnd" aria-hidden="true"></span>Ground Wire
+            </button>
+            <button type="button" class="cable-btn" data-cable-filter="speaker">
+              <span class="swatch swatch-spk" aria-hidden="true"></span>Speaker Wire
+            </button>
+          </div>
+          <p class="sidebar-hint">
+            Click or drag devices onto the bench. Drag units on the table to rearrange. Click two matching ports to wire.
+          </p>
+        </div>
+      </aside>
+
+      <main class="viewport-wrap">
+        <div id="canvas-container" class="canvas-container" aria-label="3D Electronics Workbench"></div>
+
+        <!-- Loading progress indicator -->
+        <div id="loader-banner" class="loader-banner" role="status">
+          <span id="loader-text">Loading 3D studio gear…</span>
+          <progress id="loader-progress" value="0" max="4"></progress>
+        </div>
+
+        <!-- Top HUD row: instruction card (left), camera toolbar (center), nav hint (right) -->
+        <div class="viewport-top-hud">
+          <!-- Floating instruction / live diagnostic feedback card -->
+          <section id="instruction-card" class="instruction-card" aria-live="polite">
+            <div id="instruction-badge" class="instruction-badge">INSTRUCTION</div>
+            <p id="instruction-text">
+              Click or drag all 4 devices from the left inventory onto the electronics workbench.
+            </p>
+          </section>
+
+          <!-- Prominent top-center camera view controls -->
+          <div class="camera-toolbar" role="toolbar" aria-label="Camera Views">
+            <button id="btn-toggle-view" type="button" class="btn-camera-toggle">
+              <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>
+              <span>Inspect Rear (Connections)</span>
+            </button>
+            <div class="preset-pills" role="group" aria-label="Camera Presets">
+              <button type="button" class="preset-btn is-active" data-preset="front">FRONT</button>
+              <button type="button" class="preset-btn" data-preset="back">REAR</button>
+              <button type="button" class="preset-btn" data-preset="orbit">ORBIT</button>
+            </div>
+          </div>
+
+          <!-- Subtle top-right mouse & modifier navigation guide -->
+          <aside class="camera-nav-hint" aria-label="Camera navigation controls">
+            <div class="nav-hint-title">NAVIGATION</div>
+            <div><kbd>Left-drag</kbd> Orbit</div>
+            <div><kbd>Right-drag</kbd> / <kbd>Shift+Drag</kbd> Pan</div>
+            <div><kbd>Scroll</kbd> Zoom</div>
+          </aside>
+        </div>
+
+        <!-- Centered animated checkmark flash when connecting cable segments -->
+        <div id="connect-ok-flash" class="connect-ok-flash" aria-hidden="true">
+          <div class="connect-ok-ring">
+            <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+          </div>
+          <span id="connect-ok-label" class="connect-ok-label">Connected!</span>
+        </div>
+
+        <!-- Dynamic 3D hover tooltip -->
+        <div id="hover-tooltip" class="hover-tooltip" role="tooltip" hidden>
+          <div class="tooltip-eyebrow">ACTIVE ELEMENT</div>
+          <div id="tooltip-title" class="tooltip-title"></div>
+          <div id="tooltip-desc" class="tooltip-desc"></div>
+          <div id="tooltip-status" class="tooltip-status"></div>
+        </div>
+
+        <!-- Floating disconnect cable pill -->
+        <div id="cable-action-pill" class="cable-action-pill" hidden>
+          <span id="cable-action-label">Cable Selected</span>
+          <button id="btn-disconnect-cable" type="button" class="pill-btn-danger">
+            <i class="fa-solid fa-plug-circle-xmark" aria-hidden="true"></i> Disconnect
+          </button>
+        </div>
+
+        <!-- Non-intrusive Setup Complete toast (popover="manual") -->
+        <div id="setup-complete-toast" class="win-toast" popover="manual" role="status" aria-labelledby="win-title">
+          <div class="win-toast-head">
+            <i class="fa-solid fa-circle-check win-icon" aria-hidden="true"></i>
+            <h2 id="win-title">Setup Complete!</h2>
+            <button
+              id="btn-close-win"
+              type="button"
+              class="win-close-btn"
+              popovertarget="setup-complete-toast"
+              popovertargetaction="hide"
+              aria-label="Close Setup Complete notification"
+            >
+              <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+          </div>
+          <p>
+            Clean RIAA-equalized stereo audio is flowing from Cartridge → Phono Preamp → Amp AUX → Speakers.
+            Keep exploring in sandbox mode!
+          </p>
+        </div>
+      </main>
+
+      <footer class="bottom-bar">
+        <div class="audio-controls">
+          <label for="track-select" class="track-label">AUDIO TRACK:</label>
+          <select id="track-select" class="track-select">
+            <option value="synth_jazz">Warm Vinyl Jazz (Built-in)</option>
+            <option value="midnight_flame">Midnight Flame (ACE-Step 1.5)</option>
+            <option value="winter_groove">Winter Groove (ACE-Step 1.5)</option>
+            <option value="downtempo_haze">Velvet Dust — Downtempo (ACE-Step 1.5)</option>
+            <option value="classic_70s_rock">Highway Thunder — 70s Rock (ACE-Step 1.5)</option>
+            <option value="oldschool_80s_hiphop">Brooklyn Boombox — 80s Hip-Hop (ACE-Step 1.5)</option>
+          </select>
+          <button id="btn-test-system" type="button" class="btn-accent">
+            <i class="fa-solid fa-play" aria-hidden="true"></i> Test System
+          </button>
+          <button id="btn-reset-setup" type="button" class="btn-danger-outline">
+            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Reset Setup
+          </button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Mobile phone unsupported overlay (tablets allowed) -->
+    <div id="mobile-unsupported-overlay" class="mobile-overlay" role="dialog" aria-modal="true" aria-labelledby="mobile-title">
+      <div class="mobile-card">
+        <div class="rotate-icon" aria-hidden="true"><i class="fa-solid fa-desktop"></i></div>
+        <h2 id="mobile-title">Mobile Not Supported</h2>
+        <p>Mobile phones are not supported at this time. Please open this interactive 3D lab on a desktop computer or tablet.</p>
+      </div>
+    </div>
+
+  </body>
+</html>
